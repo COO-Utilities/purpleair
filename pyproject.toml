@@ -1,44 +1,27 @@
 [build-system]
-# Specifies the build system to use. 
 requires = ["setuptools>=42"]
 build-backend = "setuptools.build_meta"
 
 [project]
-# Basic information about your project.
-name = "your-package-name" 
-version = "0.1.0" 
-dependencies = []
-requires-python = ">=3.7"
-authors = [
-  {name = "Your Name", email = "your.email@example.com"}
-]
-maintainers = [
-  {name = "Your Name", email = "your.email@example.com"}
-]
-description = "A brief description of your package"
-readme = "README.md" 
+name = "purpleair"
+version = "0.1.0"
+description = "Read and log a PurpleAir PA-II-ZEN over USB serial, optionally to InfluxDB"
+readme = "README.md"
+requires-python = ">=3.10"
 license = { text = "MIT" }
-keywords = ["example", "package", "keywords"] 
-classifiers = [
-  "Programming Language :: Python"
-]
-
-[project.urls]
-# Various URLs related to your project. These links are displayed on PyPI.
-Homepage = "https://example.com" 
-Documentation = "https://readthedocs.org"
-Repository = "https://github.com/yourusername/your-repo"
-"Bug Tracker" = "https://github.com/yourusername/your-repo/issues" 
-Changelog = "https://github.com/yourusername/your-repo/blob/master/CHANGELOG.md"
-
-[project.scripts]
-# Defines command-line scripts for your package. Replace with your script and function.
-your-command = "your_module:your_function"
+dependencies = ["pyserial"]
+keywords = ["purpleair", "air-quality", "pm2.5", "serial", "influxdb"]
+classifiers = ["Programming Language :: Python"]
 
 [project.optional-dependencies]
-# Optional dependencies that can be installed with extra tags, like "dev".
-dev = [
-  "pytest", 
-  "black",
-  "flake8"
-]
+influx = ["influxdb-client"]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+purpleair-measure = "measure:main"
+
+[project.urls]
+Repository = "https://github.com/COO-Utilities/purpleair"
+
+[tool.setuptools]
+py-modules = ["measure"]
