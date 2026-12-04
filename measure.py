@@ -41,7 +41,7 @@ from typing import Callable, Final, Iterator
 
 import serial
 
-DEFAULT_PORT: Final = "/dev/cu.usbserial-1220"
+DEFAULT_PORT: Final = "/dev/ttyUSB0"
 DEFAULT_BAUD: Final = 115200
 
 # Anchored to the firmware's "DATA X(seq)," prefix. Anything before it
