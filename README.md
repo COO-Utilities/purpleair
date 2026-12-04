@@ -52,6 +52,10 @@ InfluxDB credentials come from the environment: `INFLUXDB_V2_TOKEN` and
 and `INFLUXDB_V2_BUCKET` (default `purpleair`) are optional. A `./.env` then
 `/etc/influx/.env` are loaded automatically.
 
+## Running as a service
+
+See `systemd/` for a unit that runs the logger on boot and restarts on failure.
+
 ## Grafana
 
 Import `grafana_dashboard.json`. It expects an InfluxDB datasource, a `bucket`
