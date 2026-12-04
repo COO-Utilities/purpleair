@@ -54,6 +54,7 @@ and `INFLUXDB_V2_BUCKET` (default `purpleair`) are optional. A `./.env` then
 
 ## Grafana
 
-Import `grafana_dashboard.json`. It expects an InfluxDB datasource and a `bucket`
-template variable, and plots particle counts, PM mass, VOC/IAQ, PM2.5 AQI,
-environmental data, RSSI, uptime and board voltage.
+Import `grafana_dashboard.json`. It expects an InfluxDB datasource, a `bucket`
+template variable, and a `host` dropdown (populated from the `host` tag) to pick
+a sensor. It plots particle counts, PM mass, VOC/IAQ, PM2.5 AQI, environmental
+data, RSSI, uptime and board voltage.
