@@ -3,10 +3,11 @@
 `purpleair-measure.service` runs the reader as a service that starts on boot and
 restarts on failure, replacing a manually launched process.
 
-Paths match the deployment host (user `pidev`, venv `~/apps/pivenv`, app
-`~/apps/purpleair`, serial `/dev/ttyUSB0`); adjust for other hosts. InfluxDB
-credentials are read by `measure.py` from `/etc/influx/.env` (then `./.env`), so
-none are stored here.
+The unit ships with placeholder paths (`User=purpleair`, `/opt/purpleair`,
+`/dev/ttyUSB0`). Edit `User`, `WorkingDirectory`, `ExecStart` and `--port` to match
+your host before installing. `ExecStart` points at the `purpleair-measure` console
+script from `pip install .`. InfluxDB credentials are read by `measure.py` from
+`/etc/influx/.env` (then `./.env`), so none are stored here.
 
 ## Install
 

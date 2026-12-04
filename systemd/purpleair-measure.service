@@ -5,9 +5,10 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=pidev
-WorkingDirectory=/home/pidev/apps/purpleair
-ExecStart=/home/pidev/apps/pivenv/bin/python3 /home/pidev/apps/purpleair/measure.py --influx --quiet --port /dev/ttyUSB0
+# Edit User, paths and --port for your host before installing.
+User=purpleair
+WorkingDirectory=/opt/purpleair
+ExecStart=/opt/purpleair/venv/bin/purpleair-measure --influx --quiet --port /dev/ttyUSB0
 Restart=always
 RestartSec=5
 
