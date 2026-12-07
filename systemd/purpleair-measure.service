@@ -1,0 +1,16 @@
+[Unit]
+Description=PurpleAir PA-II-ZEN serial reader and InfluxDB logger
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Edit User, paths and --port for your host before installing.
+User=purpleair
+WorkingDirectory=/opt/purpleair
+ExecStart=/opt/purpleair/venv/bin/purpleair-measure --influx --quiet --port /dev/ttyUSB0
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
