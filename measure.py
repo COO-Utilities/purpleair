@@ -35,6 +35,7 @@ import os
 import re
 import socket
 import sys
+import time
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from typing import Callable, Final, Iterator
@@ -179,6 +180,7 @@ def _load_env_file(path: str) -> None:
 def _influx_writer(bucket_override: str | None) -> Iterator[Callable[[Reading], None]]:
     # Deferred import: influxdb-client is optional.
     from influxdb_client import InfluxDBClient
+    from influxdb_client.client.write_api import SYNCHRONOUS
 
     url = os.environ.get("INFLUXDB_V2_URL", "http://localhost:8086")
     token = os.environ.get("INFLUXDB_V2_TOKEN")
@@ -191,7 +193,10 @@ def _influx_writer(bucket_override: str | None) -> Iterator[Callable[[Reading], 
         )
     client = InfluxDBClient(url=url, token=token, org=org)
     try:
-        write_api = client.write_api()
+        # Synchronous writes keep shutdown clean: no background batch thread to
+        # flush after interpreter teardown, so the process exits without holding
+        # the serial port open for a successor.
+        write_api = client.write_api(write_options=SYNCHRONOUS)
         host = socket.gethostname()
 
         def write(reading: Reading) -> None:
@@ -246,17 +251,36 @@ def parse_data_line(line: str) -> Reading | None:
     )
 
 
-def stream_readings(port: str, baud: int) -> Iterator[Reading]:
-    """Yield Readings from the sensor until the serial port closes or Ctrl-C."""
-    with serial.Serial(port, baud, timeout=2) as link:
-        for raw in link:
-            try:
-                line = raw.decode("utf-8", errors="replace").rstrip()
-            except UnicodeError:
-                continue
-            reading = parse_data_line(line)
-            if reading is not None:
-                yield reading
+def stream_readings(
+    port: str, baud: int, reconnect_delay: float = 5.0
+) -> Iterator[Reading]:
+    """Yield Readings from the sensor, reconnecting across serial errors.
+
+    A transient USB/serial hiccup raises SerialException; rather than let it kill
+    the process (and invite a systemd restart storm), close the port, wait, and
+    reopen. A read timeout returns no bytes and simply keeps the port open.
+    """
+    while True:
+        try:
+            with serial.Serial(port, baud, timeout=2) as link:
+                while True:
+                    raw = link.readline()
+                    if not raw:
+                        continue  # read timeout: keep the port open and wait
+                    try:
+                        line = raw.decode("utf-8", errors="replace").rstrip()
+                    except UnicodeError:
+                        continue
+                    reading = parse_data_line(line)
+                    if reading is not None:
+                        yield reading
+        except serial.SerialException as exc:
+            print(
+                f"serial error, reconnecting in {reconnect_delay:.0f}s: {exc}",
+                file=sys.stderr,
+                flush=True,
+            )
+            time.sleep(reconnect_delay)
 
 
 def _format(r: Reading) -> str:
