@@ -73,6 +73,8 @@ and `INFLUXDB_V2_BUCKET` (default `purpleair`) are optional. A `./.env` then
 ## Running as a service
 
 See `systemd/` for a unit that runs the logger on boot and restarts on failure.
+The logger rides out transient serial errors by closing and reopening the port,
+so a brief USB/sensor hiccup no longer exits the process.
 
 ## Grafana
 
